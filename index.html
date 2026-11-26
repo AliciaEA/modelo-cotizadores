@@ -7,55 +7,60 @@
   <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
-<main>
-  <h1>¿Conviene instalar el servicio a este cliente?</h1>
-  <p class="sub">Escriba los datos de la solicitud. El resultado se actualiza solo. Todos los montos están en córdobas (C$).</p>
+<main class="columna">
+  <p class="eyebrow">Evaluación de solicitud</p>
+  <h1 id="titulo">¿Conviene instalar el servicio a este cliente?</h1>
+  <p class="sub">Todos los montos están en córdobas (C$). El resultado se actualiza solo al cambiar un dato.</p>
 
-  <div class="grid g-eval">
-    <section class="panel">
-      <h2>1. Datos de la solicitud <span id="etq-demo"></span></h2>
-      <div id="form" class="form"></div>
-      <div class="botones">
-        <button class="demo" id="btn-demo" title="Llena valores aleatorios realistas. Solo para la demostración.">🎲 Solicitud de ejemplo (demostración)</button>
-        <select id="sel-caso" aria-label="Cargar un caso"></select>
-        <button id="btn-guardar">Guardar solicitud</button>
-      </div>
-    </section>
-
-    <section>
-      <div class="panel">
-        <h2>2. Resultado</h2>
-        <div id="decision" class="decision"></div>
-        <div id="kpis" class="kpis"></div>
-      </div>
-
-      <div class="panel">
-        <h2>3. ¿Hasta dónde se acepta y desde dónde se rechaza?</h2>
-        <p class="sub" style="margin:0">Cada barra deja fijo todo lo demás y mueve un solo dato.</p>
-        <h3>Inversión inicial</h3>
-        <div id="int-inv"></div>
-        <h3>Mensualidad con IVA</h3>
-        <div id="int-mens"></div>
-      </div>
-    </section>
+  <div class="paso"><span class="n">1</span><h2>Los datos <span id="etq-demo"></span></h2></div>
+  <section class="panel">
+    <div id="resumen" class="resumen"></div>
+    <div id="editor" class="editor" hidden><div id="form" class="form"></div></div>
+  </section>
+  <div class="acciones">
+    <button class="enlace fuerte" id="btn-editar" aria-expanded="false" aria-controls="editor">Editar datos</button>
+    <button class="enlace" id="btn-demo" title="Llena valores aleatorios realistas. Solo para la demostración.">Usar datos de demostración</button>
+    <select id="sel-caso" aria-label="Cargar un caso de prueba o una solicitud guardada"></select>
+    <button class="enlace" id="btn-guardar">Guardar solicitud</button>
   </div>
 
+  <div class="paso"><span class="n">2</span><h2>El veredicto</h2></div>
+  <div id="decision" class="decision"></div>
+
+  <div id="bloque-opciones">
+    <div class="paso"><span class="n">3</span><h2 id="titulo-opciones">Qué hacer para aceptarla</h2></div>
+    <div id="opciones" class="opciones"></div>
+  </div>
+
+  <div class="paso"><span class="n" id="n-numeros">4</span><h2>Los números detrás</h2></div>
+  <div id="kpis" class="kpis"></div>
+  <div id="kpis2" class="kpis secundarios"></div>
+
+  <div class="panel" style="margin-top:2rem">
+    <h3 style="margin-top:0">Hasta dónde se acepta y desde dónde se rechaza</h3>
+    <p class="sub" style="margin:0">Cada barra deja fijo todo lo demás y mueve un solo dato.</p>
+    <h3>Mensualidad con IVA</h3>
+    <div id="int-mens"></div>
+    <h3>Inversión inicial</h3>
+    <div id="int-inv"></div>
+    <p class="conclusion" id="conclusion"></p>
+  </div>
+
+  <div class="paso"><span class="n" id="n-detalle">5</span><h2>De dónde salen</h2></div>
   <div class="panel">
-    <h2>4. ¿Qué es cada costo?</h2>
-    <p class="sub" style="margin-bottom:.75rem">La suma de los componentes da el <strong>costo operativo mensual</strong>, que es solo el costo que se repite cada mes. No incluye la inversión ni la depreciación.</p>
+    <h3 style="margin-top:0">Flujo acumulado: ¿cuándo se recupera la inversión?</h3>
+    <div class="chart-box"><canvas id="graf-acum" aria-label="Flujo acumulado simple y descontado"></canvas></div>
+    <p class="sub" style="margin:.75rem 0 0">Eje X: mes del contrato. Eje Y: C$ acumulados. Donde cada curva cruza el cero está el PRI (simple) y el PRID (descontado).</p>
+  </div>
+  <div class="panel">
+    <h3 style="margin-top:0">¿Qué es cada costo?</h3>
+    <p class="sub" style="margin-bottom:1rem">La suma de los componentes da el <strong>costo operativo mensual</strong>: solo lo que se repite cada mes. No incluye la inversión ni la depreciación.</p>
     <div id="estructura" class="estructura"></div>
   </div>
-
   <div class="panel">
-    <h2>5. Flujo acumulado: ¿cuándo se recupera la inversión?</h2>
-    <div class="chart-box"><canvas id="graf-acum" aria-label="Flujo acumulado simple y descontado"></canvas></div>
-    <p class="sub" style="margin:.5rem 0 0">Eje X: mes del contrato. Eje Y: C$ acumulados. El punto donde cada curva cruza el cero es el PRI (simple) y el PRID (descontado).</p>
-  </div>
-
-  <div class="panel">
-    <details>
-      <summary>6. Flujo de efectivo después de impuestos, mes a mes</summary>
-      <div class="tabla-wrap" style="margin-top:.75rem"><table id="tabla-flujo"></table></div>
+    <details class="plegable">
+      <summary>Flujo de efectivo después de impuestos, mes a mes</summary>
+      <div class="tabla-wrap" style="margin-top:1rem"><table id="tabla-flujo"></table></div>
     </details>
   </div>
 </main>
@@ -74,7 +79,7 @@
   const sel = document.getElementById('sel-caso');
   function llenarSelector() {
     const guardadas = U.solicitudesGuardadas();
-    sel.innerHTML = '<option value="">Cargar un caso…</option>' +
+    sel.innerHTML = '<option value="">Cargar un caso de prueba…</option>' +
       '<optgroup label="Casos de prueba">' + M.CASOS_PRUEBA.map((c, k) => `<option value="p${k}">${c.id} – ${U.esc(c.nombre)}</option>`).join('') + '</optgroup>' +
       (guardadas.length ? '<optgroup label="Guardadas">' + guardadas.map((c, k) => `<option value="g${k}">${U.esc(c.nombre)}</option>`).join('') + '</optgroup>' : '');
   }
@@ -90,12 +95,18 @@
     sel.value = '';
   });
   document.getElementById('btn-demo').addEventListener('click', () => form.poner(M.solicitudDemo()));
+  const btnEditar = document.getElementById('btn-editar'), editor = document.getElementById('editor');
+  btnEditar.addEventListener('click', () => {
+    editor.hidden = !editor.hidden;
+    btnEditar.setAttribute('aria-expanded', String(!editor.hidden));
+    btnEditar.textContent = editor.hidden ? 'Editar datos' : 'Ocultar el formulario';
+  });
   document.getElementById('btn-guardar').addEventListener('click', () => {
     const s = form.obtener();
     if (!s.nombre) s.nombre = 'Solicitud ' + new Date().toLocaleString('es-NI');
     const lista = U.solicitudesGuardadas().filter(x => x.nombre !== s.nombre);
     lista.push(s); U.guardar('solicitudes', lista); llenarSelector();
-    const b = document.getElementById('btn-guardar'); b.textContent = '✓ Guardada'; setTimeout(() => b.textContent = 'Guardar solicitud', 1500);
+    const b = document.getElementById('btn-guardar'); b.textContent = 'Guardada ✓'; setTimeout(() => b.textContent = 'Guardar solicitud', 1500);
   });
 
   function render(s) {
@@ -104,22 +115,45 @@
     if (!(s.inversion > 0) || !(s.plazo > 0)) return;
     const ev = M.evaluar(s, prm);
 
-    // Decisión
+    // Encabezado y resumen
+    document.getElementById('titulo').textContent = s.nombre || '¿Conviene instalar el servicio a este cliente?';
+    const r = (t, v) => `<div><span>${t}</span><strong>${v}</strong></div>`;
+    document.getElementById('resumen').innerHTML = [
+      r('Cliente', U.esc(s.tipo)), r('Inversión', U.cs(s.inversion)), r('Mensualidad', U.cs(s.mensualidad)),
+      r('Plazo', s.plazo + ' meses'), r('Costo operativo', U.cs0(ev.C) + '/mes')
+    ].join('');
+
+    // Veredicto
     const dec = document.getElementById('decision');
     dec.className = 'decision ' + U.claseDecision(ev.decision);
-    dec.innerHTML = `<div class="titulo">${ev.decision}</div><p>${U.fraseDecision(ev)}</p><p><strong>Recomendación:</strong> ${U.recomendacion(ev)}</p>`;
+    dec.innerHTML = `<div class="titulo">${U.tituloDecision(ev.decision)}</div><p>${U.fraseDecision(ev)}</p>`;
+
+    // Opciones
+    const ops = U.opciones(ev);
+    const conOpciones = ops.length > 0;
+    document.getElementById('bloque-opciones').hidden = !conOpciones;
+    document.getElementById('n-numeros').textContent = conOpciones ? '4' : '3';
+    document.getElementById('n-detalle').textContent = conOpciones ? '5' : '4';
+    document.getElementById('titulo-opciones').textContent = ev.decision === 'RECHAZAR' ? 'Qué tendría que cambiar' : 'Qué hacer para aceptarla';
+    document.getElementById('opciones').innerHTML = ops.map((o, k) => `
+      <div class="opcion ${k === 0 ? 'recomendada' : ''}">
+        <div class="cab">Opción ${'ABC'[k]}${k === 0 ? '<b>Recomendada</b>' : ''}</div>
+        <h3>${o.titulo}</h3><div class="monto">${o.monto}</div><p>${o.detalle}</p>
+      </div>`).join('');
 
     // Indicadores
     const k = (t, v, n) => `<div class="kpi"><div class="k">${t}</div><div class="v">${v}</div><div class="n">${n || ''}</div></div>`;
     document.getElementById('kpis').innerHTML = [
-      k('Ganancia en valor presente (VPN)', U.cs(ev.vpn), 'exigido: ' + U.cs(ev.vpnExigido)),
-      k('Índice de rentabilidad', U.num(ev.ir) , 'C$ que vuelven por cada C$ 1 invertido · mínimo ' + U.num(1 + prm.margenMinimo)),
-      k('Rentabilidad anual (TIR)', U.pct(ev.tirA), 'contra un WACC de ' + U.pct(ev.wacc)),
-      k('Recuperación descontada (PRID)', U.meses(ev.prid), 'simple (PRI): ' + U.meses(ev.pri)),
-      k('Le queda a la empresa cada mes (FEO)', U.cs(ev.feo), 'después de costos e IR'),
-      k('Mensualidad mínima', U.cs(ev.mensualidadMinConIVA), 'con IVA, para cumplir el margen'),
-      k('Plazo mínimo', ev.plazoMinimo ? ev.plazoMinimo + ' meses' : 'Más de 60 meses', 'para cumplir el margen'),
-      k('CAUE mensual después de IR', U.cs(ev.caue), 'costo equivalente por mes')
+      k('VPN', U.cs(ev.vpn), 'Valor creado, en dinero de hoy. Se exige ' + U.cs0(ev.vpnExigido)),
+      k('Índice de rentabilidad', U.num(ev.ir), 'C$ que vuelven por cada C$ 1. La meta es ' + U.num(1 + prm.margenMinimo)),
+      k('TIR anual', U.pct(ev.tirA), 'Contra un costo del dinero de ' + U.pct(ev.wacc)),
+      k('Recuperación (PRID)', ev.prid ? ev.prid.toFixed(1) + ' meses' : 'No se recupera', 'De ' + s.plazo + ' meses de contrato')
+    ].join('');
+    document.getElementById('kpis2').innerHTML = [
+      k('Le queda cada mes (FEO)', U.cs(ev.feo), 'Después de costos e IR'),
+      k('Mensualidad mínima', U.cs(ev.mensualidadMinConIVA), 'Con IVA, para cumplir el margen'),
+      k('Plazo mínimo', ev.plazoMinimo ? ev.plazoMinimo + ' meses' : 'Más de 60', 'Para cumplir el margen'),
+      k('CAUE mensual', U.cs(ev.caue), 'Costo equivalente por mes, después de IR')
     ].join('');
 
     // Intervalos
@@ -139,6 +173,8 @@
       { hasta: Math.max(lim1, im.verdeDesde), clase: 'warn', texto: `Condicionar: entre ${U.cs(lim1)} y ${U.cs(im.verdeDesde)} (con más plazo)` },
       { hasta: maxM, clase: 'ok', texto: `Aceptar: desde ${U.cs(im.verdeDesde)} con ${s.plazo} meses` }
     ], maxM, im.actual, 'Esta solicitud: ' + U.cs0(im.actual));
+    const zona = im.actual >= im.verdeDesde ? 'en la zona verde' : (im.actual >= lim1 ? `en la zona amarilla, a ${U.cs0(Math.ceil(im.verdeDesde - im.actual))} de la verde` : `en la zona roja, a ${U.cs0(Math.ceil(lim1 - im.actual))} de la amarilla`);
+    document.getElementById('conclusion').textContent = `Esta solicitud cobra ${U.cs0(im.actual)} al mes: está ${zona}.`;
 
     // Estructura de costos
     const n = s.plazo, irTotal = ev.flujo.reduce((a, r) => a + r.ir, 0);

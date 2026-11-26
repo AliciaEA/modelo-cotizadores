@@ -8,6 +8,7 @@
 </head>
 <body>
 <main>
+  <p class="eyebrow">Comparación</p>
   <h1>Comparar dos solicitudes</h1>
   <p class="sub">Se evalúa cada una por separado y luego se ve en cuál conviene más invertir. Sirve cuando no hay dinero para atender las dos.</p>
 
@@ -28,12 +29,12 @@
     <section class="panel">
       <h2>Solicitud A <span id="etq-A"></span></h2>
       <div id="form-A" class="form"></div>
-      <div class="botones"><button class="demo" data-demo="A">🎲 Ejemplo (demostración)</button><select data-caso="A" aria-label="Cargar caso en A"></select></div>
+      <div class="botones"><button class="demo" data-demo="A">Datos de demostración</button><select data-caso="A" aria-label="Cargar caso en A"></select></div>
     </section>
     <section class="panel">
       <h2>Solicitud B <span id="etq-B"></span></h2>
       <div id="form-B" class="form"></div>
-      <div class="botones"><button class="demo" data-demo="B">🎲 Ejemplo (demostración)</button><select data-caso="B" aria-label="Cargar caso en B"></select></div>
+      <div class="botones"><button class="demo" data-demo="B">Datos de demostración</button><select data-caso="B" aria-label="Cargar caso en B"></select></div>
     </section>
   </div>
 </main>
@@ -75,7 +76,7 @@
     const clase = r.ganador ? 'ok' : 'bad';
     const titulo = r.ganador ? (r.ambas ? `Se pueden hacer las dos; si hay que elegir, la ${r.ganador}` : `Conviene más la solicitud ${r.ganador}`) : 'No conviene ninguna tal como vienen';
     document.getElementById('veredicto').innerHTML =
-      `<div class="decision ${clase}"><div class="titulo ganador">${titulo}</div><p>${r.explicacion}</p>
+      `<div class="decision compacta ${clase}"><div class="titulo ganador">${titulo}</div><p>${r.explicacion}</p>
        <p>Criterio usado: <strong>${r.criterio === 'VPN' ? 'VPN (mismo plazo)' : 'VAE, VPN mensual equivalente (plazos distintos)'}</strong>. Solo compiten las que cumplen el margen mínimo (índice de rentabilidad ≥ ${U.num(1 + prm.margenMinimo)}).</p></div>`;
 
     const filas = [

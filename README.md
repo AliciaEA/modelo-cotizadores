@@ -26,6 +26,7 @@ Se acepta si el VPN es al menos el **10 % de la inversión** (índice de rentabi
 - `js/modelo.js` contiene toda la matemática (sin nada de pantalla).
 - `localStorage` guarda los parámetros que se cambien, las solicitudes guardadas y los últimos datos escritos (solo en ese navegador).
 - Las gráficas usan Chart.js 4.4.1, incluido en `js/vendor/` para que la página funcione aunque no haya internet en la presentación.
+- Tipografías: Fraunces (títulos) y DM Sans (texto), incluidas en `fonts/` con su licencia SIL OFL. El diseño de la página es el "Reporte guiado": datos, veredicto, qué hacer y números.
 
 ## Pruebas
 

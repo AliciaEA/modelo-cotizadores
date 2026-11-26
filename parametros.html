@@ -8,6 +8,7 @@
 </head>
 <body>
 <main>
+  <p class="eyebrow">Configuración</p>
   <h1>Parámetros de la empresa</h1>
   <p class="sub">Son iguales para todas las solicitudes. Durante una evaluación <strong>se mantienen fijos</strong> (variables controladas); solo cambian los datos de la solicitud. La columna “¿Cuándo cambia?” dice qué haría que la empresa los actualice.</p>
 
@@ -59,9 +60,9 @@
       DEF.map(([k, nombre, unidad, tipo, fuente, cuando]) => {
         const v = unidad === '%' ? +(prm[k] * 100).toFixed(4) : prm[k];
         const cambiado = prm[k] !== M.PARAMETROS_BASE[k];
-        return `<tr><td>${nombre}</td>
-          <td><input data-k="${k}" data-u="${unidad}" type="number" step="any" value="${v}" style="width:7.5rem;text-align:right;${cambiado ? 'border-color:var(--warn)' : ''}"> ${unidad}</td>
-          <td class="izq"><span class="tag ${tipo}">${ETQ[tipo]}</span></td><td class="izq" style="white-space:normal;min-width:240px">${fuente}</td><td class="izq" style="white-space:normal;min-width:180px">${cuando}</td></tr>`;
+        return `<tr><td style="white-space:normal;min-width:150px">${nombre}</td>
+          <td><input data-k="${k}" data-u="${unidad}" type="number" step="any" value="${v}" style="width:5.5rem;padding:.45rem .55rem;text-align:right;${cambiado ? 'border-color:var(--warn)' : ''}"> ${unidad}</td>
+          <td class="izq"><span class="tag ${tipo}">${ETQ[tipo]}</span></td><td class="izq" style="white-space:normal;min-width:200px">${fuente}</td><td class="izq" style="white-space:normal;min-width:160px">${cuando}</td></tr>`;
       }).join('') + '</tbody>';
     document.querySelectorAll('input[data-k]').forEach(inp => inp.addEventListener('change', () => {
       const guardados = U.leer('parametros', {});

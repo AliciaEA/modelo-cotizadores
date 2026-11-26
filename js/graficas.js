@@ -6,6 +6,8 @@
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
   const fmt = (v) => (v < 0 ? '−C$ ' : 'C$ ') + Math.abs(v).toLocaleString('en-US', { maximumFractionDigits: 0 });
 
+  if (window.Chart) { Chart.defaults.font.family = '"DM Sans", system-ui, sans-serif'; Chart.defaults.font.size = 12; }
+
   function base(titleX, titleY) {
     const txt = css('--muted'), line = css('--line');
     return {
@@ -59,12 +61,12 @@
 
   /** Araña: VPN contra % de cambio de cada variable. */
   function arana(canvasId, sens, variaciones, exigido, prev) {
-    const colores = ['--accent', '--ok', '--bad', '--warn', '--muted', '--text'];
+    const colores = ['#3b6ea5', '#2e7d4f', '#b3412f', '#c9822b', '#7a5ea8', '#8a8173'];
     const opts = base('Cambio de la variable (%)', 'VPN (C$)');
     return reemplazar(prev, canvasId, {
       type: 'line',
       data: { labels: variaciones.map(d => (d > 0 ? '+' : '') + Math.round(d * 100) + ' %'), datasets: [
-        ...sens.map((v, k) => ({ label: v.nombre, data: v.valores, borderColor: css(colores[k]), backgroundColor: css(colores[k]), borderWidth: 2, pointRadius: 3 })),
+        ...sens.map((v, k) => ({ label: v.nombre, data: v.valores, borderColor: colores[k], backgroundColor: colores[k], borderWidth: 2, pointRadius: 3 })),
         { label: 'VPN exigido', data: variaciones.map(() => exigido), borderColor: css('--bad'), borderDash: [6, 4], pointRadius: 0, borderWidth: 1 }
       ] },
       options: opts

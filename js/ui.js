@@ -9,8 +9,8 @@
   // ---------------- Formato (siempre C$) ----------------
   const nf2 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const nf0 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
-  const cs = (v) => (v == null || !isFinite(v)) ? '—' : (v < 0 ? '−C$ ' + nf2.format(-v) : 'C$ ' + nf2.format(v));
-  const cs0 = (v) => (v == null || !isFinite(v)) ? '—' : (v < 0 ? '−C$ ' + nf0.format(-v) : 'C$ ' + nf0.format(v));
+  const cs = (v) => (v == null || !isFinite(v)) ? '—' : (v < 0 ? '−C$\u00a0' + nf2.format(-v) : 'C$\u00a0' + nf2.format(v));
+  const cs0 = (v) => (v == null || !isFinite(v)) ? '—' : (v < 0 ? '−C$\u00a0' + nf0.format(-v) : 'C$\u00a0' + nf0.format(v));
   const pct = (v, d = 2) => (v == null || !isFinite(v)) ? '—' : (v * 100).toFixed(d) + ' %';
   const num = (v, d = 2) => (v == null || !isFinite(v)) ? '—' : new Intl.NumberFormat('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
   const meses = (v) => (v == null || !isFinite(v)) ? 'No se recupera en el plazo' : v.toFixed(1) + ' meses';
@@ -38,7 +38,7 @@
     const header = document.createElement('header');
     header.className = 'topbar';
     header.innerHTML = `
-      <a class="marca" href="index.html"><span class="logo">C$</span><span>Evaluador de solicitudes <small>Cotizadores</small></span></a>
+      <a class="marca" href="index.html">Cotizadores</a>
       <nav>${PAGINAS.map(([href, txt]) => `<a href="${href}" class="${href === actual ? 'activo' : ''}">${txt}</a>`).join('')}</nav>`;
     document.body.prepend(header);
     if (parametrosModificados()) {
@@ -160,31 +160,49 @@
 
   const claseDecision = (d) => ({ ACEPTAR: 'ok', CONDICIONAR: 'warn', RECHAZAR: 'bad' }[d]);
 
+  /** Título corto del veredicto. */
+  const tituloDecision = (d) => ({ ACEPTAR: 'Se acepta.', CONDICIONAR: 'Se acepta con condición.', RECHAZAR: 'No se acepta.' }[d]);
+
   /** Frase que explica la decisión en córdobas (sin hablar de "VPN mayor que cero"). */
   function fraseDecision(ev) {
     const margen = pct(ev.prm.margenMinimo, 0);
-    const base = `Cubre el costo del dinero (${pct(ev.wacc)} anual) y, además, deja ${cs(ev.vpn)} de ganancia en valor presente. ` +
-      `Para aceptar se exige al menos ${cs(ev.vpnExigido)} (el ${margen} de la inversión).`;
+    const colchon = `la empresa pide un colchón del ${margen} de la inversión, es decir ${cs0(ev.vpnExigido)}, para cubrir errores en las estimaciones`;
     if (ev.vpn < 0) {
-      return `Con estas condiciones la empresa no recupera el costo del dinero: pierde ${cs(-ev.vpn)} en valor presente. ` +
-        `Para aceptar se exigiría ganar al menos ${cs(ev.vpnExigido)} (el ${margen} de la inversión).`;
+      return `Con estas condiciones la empresa pierde ${cs0(-ev.vpn)} en dinero de hoy: los pagos no alcanzan a cubrir el costo del dinero (${pct(ev.wacc)} anual). ` +
+        `Para aceptarla tendría que ganar al menos ${cs0(ev.vpnExigido)}.`;
     }
-    return base;
+    if (ev.vpn < ev.vpnExigido) {
+      return `Hoy la solicitud crea ${cs0(ev.vpn)} de valor. Es positivo, pero ${colchon}. Le faltan ${cs0(ev.vpnExigido - ev.vpn)}.`;
+    }
+    return `Hoy la solicitud crea ${cs0(ev.vpn)} de valor, más que el colchón que pide la empresa (${cs0(ev.vpnExigido)}, el ${margen} de la inversión). Le sobran ${cs0(ev.vpn - ev.vpnExigido)}.`;
+  }
+
+  /** Opciones concretas para volver aceptable una solicitud. La primera es la recomendada. */
+  function opciones(ev) {
+    const s = ev.solicitud, lista = [];
+    if (ev.decision === 'ACEPTAR') return lista;
+    if (ev.plazoMinimo && ev.plazoMinimo <= ev.prm.plazoMaximo) {
+      lista.push({ titulo: 'Alargar el contrato', monto: ev.plazoMinimo + ' meses', detalle: `En vez de ${s.plazo}. Es el cambio más sencillo de negociar.` });
+    }
+    const dif = ev.mensualidadMinConIVA - s.mensualidad;
+    lista.push({ titulo: 'Subir la mensualidad', monto: cs(ev.mensualidadMinConIVA), detalle: `Con IVA. Son ${cs(dif)} más al mes, con ${s.plazo} meses.` });
+    lista.push({ titulo: 'Cobrar instalación', monto: cs(ev.cargo), detalle: 'Un cargo único al firmar, sin IVA.' });
+    return lista;
   }
 
   function recomendacion(ev) {
     if (ev.decision === 'ACEPTAR') return 'Instalar con el plazo solicitado.';
-    const opciones = [];
-    if (ev.plazoMinimo && ev.plazoMinimo <= ev.prm.plazoMaximo) opciones.push(`un contrato de al menos ${ev.plazoMinimo} meses`);
-    opciones.push(`una mensualidad de al menos ${cs(ev.mensualidadMinConIVA)} con IVA`);
-    opciones.push(`un cargo de instalación de ${cs(ev.cargo)} sin IVA`);
-    if (ev.decision === 'CONDICIONAR') return 'Ofrecer al cliente una de estas opciones: ' + opciones.join(', o ') + '.';
-    return 'No instalar. Ni con el plazo máximo conviene; solo procedería con ' + opciones.slice(1).join(', o ') + '.';
+    const op = [];
+    if (ev.plazoMinimo && ev.plazoMinimo <= ev.prm.plazoMaximo) op.push(`un contrato de al menos ${ev.plazoMinimo} meses`);
+    op.push(`una mensualidad de al menos ${cs(ev.mensualidadMinConIVA)} con IVA`);
+    op.push(`un cargo de instalación de ${cs(ev.cargo)} sin IVA`);
+    if (ev.decision === 'CONDICIONAR') return 'Ofrecer al cliente una de estas opciones: ' + op.join(', o ') + '.';
+    return 'No instalar. Ni con el plazo máximo conviene; solo procedería con ' + op.join(', o ') + '.';
   }
 
   window.UI = {
     cs, cs0, pct, num, meses, esc, leer, guardar, borrar, parametros, parametrosModificados, solicitudesGuardadas, copia,
-    menu, formularioSolicitud, barraIntervalo, claseDecision, fraseDecision, recomendacion
+    menu, formularioSolicitud, barraIntervalo, claseDecision, tituloDecision, fraseDecision, opciones, recomendacion
   };
   document.addEventListener('DOMContentLoaded', menu);
 })();
