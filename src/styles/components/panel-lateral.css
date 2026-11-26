@@ -1,0 +1,46 @@
+/* ---------- Columna lateral (cargar y configuración) ---------- */
+.con-lateral { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.25rem; align-items: start; }
+.con-lateral > .principal { min-width: 0; }
+/* Alto máximo = la pantalla; si el contenido no cabe, el panel tiene su propio scroll */
+.lateral { position: sticky; top: 1rem; width: var(--ancho-lateral, 280px); max-height: calc(100vh - 2rem); display: flex; flex-direction: column; }
+.lateral-cuerpo { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 3px; margin: -3px; }
+.lateral .panel { padding: 1.15rem 1.25rem; }
+
+/* Encabezado con el botón de ocultar/mostrar */
+.lateral-cab { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .6rem; }
+.lateral-cab span { font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.btn-icono { width: 2.25rem; height: 2.25rem; padding: 0; display: grid; place-items: center; border-radius: 999px; color: var(--muted); }
+.btn-icono:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+/* Oculto: una franja vertical con el botón de mostrar y un ícono por sección */
+.lateral-riel { display: none; }
+.lateral.oculta { width: auto; align-items: center; gap: .3rem; padding: .3rem; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; }
+.lateral.oculta .lateral-cab { margin: 0; }
+.lateral.oculta .lateral-cab span, .lateral.oculta .lateral-asa { display: none; }
+.lateral.oculta .btn-icono { border-color: transparent; }
+.lateral.oculta .lateral-riel { display: flex; flex-direction: column; gap: .3rem; padding-top: .3rem; border-top: 1px solid var(--line); }
+.lateral-riel .btn-icono { position: relative; }
+.riel-letra { position: absolute; right: 1px; bottom: 1px; min-width: 14px; height: 14px; padding: 0 3px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: .62rem; font-weight: 700; line-height: 14px; text-align: center; }
+
+/* Borde para arrastrar: una línea que se marca al pasar el mouse */
+.lateral-asa { position: absolute; top: 0; bottom: 0; left: -14px; width: 12px; cursor: col-resize; touch-action: none; display: flex; align-items: center; justify-content: center; }
+.lateral-asa::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; transform: translateX(-50%); border-radius: 2px; background: transparent; transition: background-color .15s; }
+.lateral-asa::after { content: ""; width: 4px; height: 36px; border-radius: 999px; background: var(--line-strong); position: relative; transition: background-color .15s; }
+.lateral-asa:hover::before, .lateral-asa:focus-visible::before, .redimensionando .lateral-asa::before { background: var(--accent); }
+.lateral-asa:hover::after, .lateral-asa:focus-visible::after, .redimensionando .lateral-asa::after { background: var(--accent); }
+.lateral-asa:focus-visible { outline: none; }
+body.redimensionando { cursor: col-resize; user-select: none; }
+body.redimensionando .layout { pointer-events: none; }
+.lateral .panel + .panel { margin-top: 1rem; }
+.lateral h3 { font-size: 1rem; margin: 0 0 .6rem; }
+.lateral .pilas { display: grid; gap: .55rem; }
+.lateral .pilas > button, .lateral .boton { display: block; width: 100%; text-align: center; }
+.lateral .sub { font-size: .88rem; margin: 0 0 .75rem; }
+/* En pantallas angostas el panel baja debajo del contenido, a todo el ancho y sin arrastre */
+@media (max-width: 860px) {
+  .con-lateral { grid-template-columns: minmax(0, 1fr); }
+  .lateral, .lateral.oculta { position: static; width: auto; max-height: none; }
+  .lateral.oculta { flex-direction: row; justify-content: flex-start; }
+  .lateral.oculta .lateral-riel { flex-direction: row; padding: 0 0 0 .3rem; border-top: 0; border-left: 1px solid var(--line); }
+  .lateral-asa { display: none; }
+  .lateral.oculta .lateral-cab span { display: inline; }
+}

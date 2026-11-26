@@ -1,0 +1,10 @@
+/* ---------- Tablas ---------- */
+.tabla-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { border-collapse: collapse; width: 100%; font-size: .88rem; font-variant-numeric: tabular-nums; }
+th, td { padding: .55rem .6rem; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+th:first-child, td:first-child, th.izq, td.izq { text-align: left; }
+th { color: var(--muted); font-weight: 600; font-size: .8rem; background: var(--panel); position: sticky; top: 0; }
+tfoot td { border-top: 2px solid var(--line-strong); border-bottom: 0; }
+tr.destacado td { background: var(--accent-soft); }
+td.gana { font-weight: 700; color: var(--ok); }
+caption { text-align: left; color: var(--muted); font-size: .85rem; padding-bottom: .4rem; }

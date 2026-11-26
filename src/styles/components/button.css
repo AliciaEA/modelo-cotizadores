@@ -1,0 +1,14 @@
+/* ---------- Botones ---------- */
+.botones { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+button, .boton { font: inherit; font-size: .95rem; cursor: pointer; border: 1px solid var(--line-strong); background: var(--panel); color: var(--text); padding: .55rem 1rem; border-radius: 10px; text-decoration: none; }
+button, .boton { font-weight: 500; transition: background-color .15s ease, border-color .15s ease, transform .1s ease, filter .15s ease; }
+button:hover { border-color: var(--text); }
+button:active, .boton:active { transform: scale(.97); }
+button.primario { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+button.primario:hover { border-color: var(--accent); filter: brightness(1.08); }
+button.demo { border-style: dashed; }
+button.peligro { padding: .3rem .6rem; }
+button.peligro:hover { border-color: var(--bad); color: var(--bad); }
+.etiqueta-demo { display: inline-block; font-family: var(--sans); font-size: .75rem; font-weight: 600; letter-spacing: 0; background: var(--warn-soft); color: var(--warn); border: 1px dashed var(--warn); border-radius: 999px; padding: .1rem .6rem; margin-left: .5rem; vertical-align: middle; }
+button.con-icono { display: inline-flex; align-items: center; gap: .45rem; }
+button.peligro svg { display: block; }

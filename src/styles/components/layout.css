@@ -1,0 +1,58 @@
+/* ---------- Layout con sidebar (la sidebar es parte del contenido) ---------- */
+:root { --ancho-sidebar: 248px; --ancho-riel: 4rem; }
+.icono { flex: none; display: block; }
+.layout { display: flex; min-height: 100vh; }
+.contenido { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.contenido > main { flex: 1; width: 100%; }
+
+.sidebar { position: sticky; top: 0; height: 100vh; flex: none; width: var(--ancho-sidebar); overflow: hidden; background: var(--panel); border-right: 1px solid var(--line); z-index: 55; }
+.sidebar-interior { width: var(--ancho-sidebar); height: 100%; display: flex; flex-direction: column; }
+/* Cerrada: queda una franja con los íconos (el nombre aparece al pasar el mouse) */
+.layout.colapsado .sidebar { width: var(--ancho-riel); }
+.layout.colapsado .sidebar-cab { padding: 0 .75rem; }
+.layout.colapsado .sidebar-titulo, .layout.colapsado .sidebar-pie { opacity: 0; pointer-events: none; }
+.layout.colapsado .sidebar-item { width: 2.75rem; padding: .7rem; overflow: hidden; }
+.layout.colapsado .sidebar-item span { opacity: 0; }
+.layout.colapsado .sidebar-nav { overflow-x: hidden; }
+.layout.animar .sidebar-titulo, .layout.animar .sidebar-pie, .layout.animar .sidebar-item span { transition: opacity .2s ease; }
+.layout.animar .sidebar-item { transition: background-color .15s ease, width .3s ease, padding .3s ease; }
+.layout.animar .sidebar { transition: width .3s ease; }
+
+.sidebar-cab { display: flex; align-items: center; gap: .75rem; height: 4.5rem; padding: 0 1rem; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--text); }
+.sidebar-logo { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 12px; background: var(--accent); color: var(--on-accent); flex: none; }
+.sidebar-titulo { display: flex; flex-direction: column; line-height: 1.2; white-space: nowrap; }
+.sidebar-titulo strong { font-family: var(--serif); font-size: 1.2rem; font-weight: 600; letter-spacing: -.02em; }
+.sidebar-titulo small { color: var(--muted); font-size: .75rem; }
+
+.sidebar-nav { flex: 1; overflow-y: auto; padding: 1rem .6rem; display: flex; flex-direction: column; gap: .3rem; }
+.sidebar-item { display: flex; align-items: center; gap: .7rem; padding: .7rem .75rem; border-radius: 12px; text-decoration: none; color: var(--text); font-size: .92rem; font-weight: 500; white-space: nowrap; transition: background-color .15s ease; }
+.sidebar-item .icono { color: var(--muted); }
+.sidebar-item:hover { background: var(--accent-soft); }
+.sidebar-item.activo { background: var(--accent-soft); color: var(--accent); font-weight: 600; outline: 1px solid var(--line); box-shadow: 0 4px 12px rgba(0,0,0,.06); }
+.sidebar-item.activo .icono { color: var(--accent); }
+.sidebar-pie { border-top: 1px solid var(--line); padding: 1rem; color: var(--muted); font-size: .75rem; text-align: center; white-space: nowrap; }
+
+/* Botón redondo de abrir/cerrar: siempre visible. Abierta: sobre el borde de la sidebar; cerrada: a la izquierda */
+.btn-sidebar { position: fixed; top: 1.25rem; left: var(--ancho-sidebar); transform: translateX(-50%); z-index: 60; width: 2.5rem; height: 2.5rem; padding: 0; border-radius: 999px; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); border: 2px solid var(--bg); box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+.btn-sidebar:hover { border-color: var(--bg); filter: brightness(1.08); }
+/* Con la franja de íconos, el botón baja a la línea del encabezado para no tapar el logo */
+.layout.colapsado ~ .btn-sidebar { left: var(--ancho-riel); top: 3.25rem; }
+.layout.colapsado .sidebar-nav { padding-top: 1.6rem; }
+.layout.animar ~ .btn-sidebar { transition: left .3s ease, top .3s ease, transform .3s ease; }
+/* Con la sidebar cerrada, el contenido deja espacio al botón */
+/* El botón redondo se monta sobre el borde de la sidebar: un poco más de aire a la izquierda */
+.layout .contenido > main { padding-left: 34px; }
+
+.sidebar-velo { display: none; }
+@media (max-width: 767px) {
+  /* En móvil la sidebar se superpone, con fondo oscuro detrás */
+  .sidebar { position: fixed; inset: 0 auto 0 0; box-shadow: 0 0 40px rgba(0,0,0,.25); }
+  .layout.colapsado .sidebar { width: 0; border-right-width: 0; box-shadow: none; }
+  .layout.colapsado ~ .btn-sidebar { left: 1rem; top: 1.25rem; transform: none; }
+  .sidebar-velo { display: block; position: fixed; inset: 0; z-index: 54; background: rgba(20,18,14,.45); opacity: 0; pointer-events: none; transition: opacity .3s; }
+  .sidebar-velo.visible { opacity: 1; pointer-events: auto; }
+  .contenido > main, .layout.colapsado .contenido > main { padding: 4.5rem 16px 3rem; }
+}
+@media (prefers-reduced-motion: reduce) { .layout.animar .sidebar, .layout.animar ~ .btn-sidebar, .sidebar-velo { transition: none; } }
+.aviso-param { background: var(--warn-soft); color: var(--text); padding: .5rem 16px; font-size: .9rem; text-align: center; }
+.pie { text-align: center; color: var(--muted); font-size: .85rem; padding: 2rem 16px; border-top: 1px solid var(--line); }

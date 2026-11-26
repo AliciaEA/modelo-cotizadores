@@ -1,0 +1,19 @@
+/* ---------- ComboBox ---------- */
+.combo { position: relative; }
+.combo-btn { display: flex; align-items: center; justify-content: space-between; gap: .5rem; cursor: pointer; text-align: left; }
+.combo-btn:active { transform: none; }
+.combo-btn .icono { color: var(--muted); transition: transform .15s ease; }
+.combo.abierto .combo-btn .icono { transform: rotate(180deg); }
+.combo-texto { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.combo-texto.vacio { color: var(--muted); }
+/* position: fixed; la posición la calcula ComboBox.jsx (no la recorta ningún contenedor con scroll) */
+.combo-lista { position: fixed; z-index: 80; width: max-content; max-width: min(24rem, 90vw); max-height: 260px; overflow-y: auto; overflow-x: hidden; padding: .3rem; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 14px 34px rgba(0,0,0,.16); animation: combo-entra .14s ease-out; }
+.combo-lista[hidden] { display: none; }
+@keyframes combo-entra { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
+.combo-op { display: block; width: 100%; text-align: left; border: 0; background: transparent; color: var(--text); padding: .5rem .75rem; border-radius: 8px; font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.combo-op:hover, .combo-op:focus-visible { background: var(--accent-soft); outline: none; }
+.combo-op[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.combo-op:active { transform: none; }
+.combo-grupo { padding: .55rem .75rem .25rem; font-size: .7rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.combo-vacio { padding: .5rem .75rem; font-size: .88rem; color: var(--muted); text-align: center; }
+@media (prefers-reduced-motion: reduce) { .combo-lista { animation: none; } }

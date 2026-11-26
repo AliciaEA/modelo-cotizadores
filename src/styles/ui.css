@@ -1,0 +1,25 @@
+/* ---------- Varios ---------- */
+.nota { background: var(--accent-soft); border-radius: 12px; padding: .85rem 1rem; font-size: .92rem; }
+.ganador { font-size: 1.1rem; }
+.chart-box { position: relative; height: 320px; }
+@media (max-width: 520px) { .chart-box { height: 260px; } }
+details summary { cursor: pointer; font-weight: 600; }
+details.plegable > summary { font-family: var(--serif); font-size: 1.15rem; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+details.plegable > summary::-webkit-details-marker { display: none; }
+details.plegable > summary::after { content: "+"; font-family: var(--sans); font-weight: 400; font-size: 1.4rem; color: var(--muted); }
+details.plegable[open] > summary::after { content: "−"; }
+.formula { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .88rem; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: .45rem .65rem; display: inline-block; margin: .2rem 0; white-space: normal; }
+.tag { font-size: .75rem; padding: .1rem .55rem; border-radius: 999px; border: 1px solid var(--line); white-space: nowrap; }
+.tag.ley { background: var(--accent-soft); } .tag.politica { background: var(--ok-soft); } .tag.mercado { background: var(--warn-soft); }
+
+/* ---------- Utilidades (reemplazan los style="" sueltos de la versión HTML) ---------- */
+.mt-md { margin-top: 1.25rem; }
+.mt-lg { margin-top: 2rem; }
+.mt-0 { margin-top: 0; }
+.sin-margen { margin: 0; }
+p.sub.nota-pie { margin: .75rem 0 0; }
+td.ajustar, th.ajustar { white-space: normal; }
+.campo-angosto { max-width: 520px; }
+.input-param { width: 5.5rem; padding: .45rem .55rem; min-height: 0; text-align: right; }
+.input-param.cambiado { border-color: var(--warn); }
+.cargando { padding: 3rem 0; color: var(--muted); text-align: center; }

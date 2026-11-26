@@ -1,0 +1,10 @@
+/* Punto de entrada de los estilos. Módulos ordenados de lo general a lo particular. */
+@import "./base.css";
+@import "./components/layout.css";
+@import "./components/reporte.css";
+@import "./components/form.css";
+@import "./components/combobox.css";
+@import "./components/button.css";
+@import "./components/table.css";
+@import "./components/panel-lateral.css";
+@import "./ui.css";

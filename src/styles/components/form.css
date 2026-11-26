@@ -1,0 +1,16 @@
+/* ---------- Formularios ---------- */
+.form { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media (max-width: 560px) { .form { grid-template-columns: 1fr; } }
+/* Campos al estilo del TextBox de rrhh: label chico y gris, caja compacta, anillo verde al enfocar */
+.campo { display: flex; flex-direction: column; gap: .3rem; }
+.campo > span, legend { font-weight: 500; font-size: .8rem; color: var(--muted); }
+em { font-style: normal; color: var(--muted); font-weight: 400; font-size: .9em; opacity: .85; }
+.campo small, fieldset > small { color: var(--muted); font-size: .76rem; line-height: 1.4; }
+.ancho { grid-column: 1 / -1; }
+input, select, .combo-btn { font: inherit; font-size: .93rem; color: var(--text); background: var(--panel); border: 1px solid var(--line-strong); border-radius: 10px; padding: .5rem .75rem; width: 100%; min-height: 2.6rem; font-variant-numeric: tabular-nums; transition: border-color .15s ease, box-shadow .15s ease; }
+input::placeholder { color: var(--muted); opacity: .75; }
+.numero { text-align: right; }
+input:hover, .combo-btn:hover { border-color: var(--muted); }
+input:focus, select:focus, .combo-btn:focus-visible, .combo.abierto .combo-btn { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+/* El autocompletado del navegador respeta los colores del tema */
+input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus { -webkit-box-shadow: 0 0 0 40px var(--panel) inset !important; -webkit-text-fill-color: var(--text) !important; }
