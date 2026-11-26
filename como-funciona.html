@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cómo funciona · Cotizadores</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<main>
+  <h1>Cómo funciona el evaluador</h1>
+  <p class="sub">Lo que entra, cómo se calcula y por qué se decide así.</p>
+
+  <div class="panel">
+    <h2>1. Qué cambia y qué queda fijo</h2>
+    <div class="estructura">
+      <div class="bloque"><span>Cambia en cada solicitud (variables independientes)</span><strong>Inversión, mensualidad, costo operativo, plazo y tipo de cliente</strong></div>
+      <div class="bloque nocaja"><span>Fijo durante la evaluación (variables controladas)</span><strong>WACC, IR, IVA, vida útil, plazo máximo, % de rescate y margen mínimo</strong></div>
+      <div class="bloque"><span>Lo que se mide (variables dependientes)</span><strong>VPN, índice de rentabilidad, TIR, PRI, PRID, mensualidad y plazo mínimos, y la decisión</strong></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>2. ¿De dónde salen los datos que varían?</h2>
+    <div class="tabla-wrap"><table>
+      <thead><tr><th>Dato de la solicitud</th><th class="izq">Fuente real en la empresa</th><th class="izq">En la demostración</th></tr></thead>
+      <tbody>
+        <tr><td>Inversión inicial</td><td class="izq" style="white-space:normal">Cotización técnica de la instalación que hace el área de Ingeniería (metros de fibra, mano de obra, equipos).</td><td class="izq" style="white-space:normal">Seis perfiles de instalación (cerca, media, lejos, muy lejos).</td></tr>
+        <tr><td>Mensualidad</td><td class="izq" style="white-space:normal">Plan que elige el cliente en el tarifario de Ventas.</td><td class="izq" style="white-space:normal">C$ 1,150 residencial y C$ 4,025 empresarial, con IVA.</td></tr>
+        <tr><td>Costo operativo</td><td class="izq" style="white-space:normal">Contabilidad de costos: ancho de banda, soporte, mantenimiento y administración repartidos por cliente.</td><td class="izq" style="white-space:normal">Estimación del equipo: 30 % de la mensualidad sin IVA, desglosada en cuatro componentes.</td></tr>
+        <tr><td>Plazo</td><td class="izq" style="white-space:normal">Contrato que firma el cliente.</td><td class="izq" style="white-space:normal">12, 18, 24 o 36 meses.</td></tr>
+        <tr><td>Equipo recuperable</td><td class="izq" style="white-space:normal">Costo del ONT/router en inventario.</td><td class="izq" style="white-space:normal">C$ 1,648.09 (US$ 45 convertidos una sola vez al tipo de cambio oficial de C$ 36.6243).</td></tr>
+      </tbody></table></div>
+    <p class="nota" style="margin-top:1rem">El botón <strong>🎲 Solicitud de ejemplo (demostración)</strong> llena valores aleatorios dentro de esos rangos, solo para mostrar en vivo que la decisión cambia cuando cambian los datos. Esos resultados se marcan como “Datos de demostración”.</p>
+  </div>
+
+  <div class="panel">
+    <h2>3. Cálculo paso a paso</h2>
+    <ol>
+      <li>Mensualidad sin IVA: <span class="formula">P = Mensualidad con IVA / (1 + IVA)</span></li>
+      <li>Costo operativo mensual: <span class="formula">C_op = ancho de banda + soporte + mantenimiento + administración</span></li>
+      <li>Depreciación en línea recta: <span class="formula">D = I₀ / vida útil</span></li>
+      <li>Flujo que le queda a la empresa cada mes: <span class="formula">FEO = (P − C_op − D)(1 − T) + D</span></li>
+      <li>Tasa de descuento: <span class="formula">WACC = (E/V)·Ke + (D/V)·Kd·(1 − T)</span> y <span class="formula">i = (1 + WACC)^(1/12) − 1</span></li>
+      <li>Valor presente neto: <span class="formula">VPN = −I₀ + FEO·(P/A, i, n) + S·(P/F, i, n)</span></li>
+      <li>Índice de rentabilidad: <span class="formula">IR = (VPN + I₀) / I₀</span></li>
+      <li>VPN mensual equivalente (para comparar plazos distintos): <span class="formula">VAE = VPN / (P/A, i, n)</span></li>
+    </ol>
+  </div>
+
+  <div class="panel">
+    <h2>4. La regla de decisión</h2>
+    <p>Antes bastaba con VPN ≥ 0. Eso significa que la solicitud cubre exactamente el costo del dinero (10.34 % anual): no es “ganar cero”, pero no deja ningún colchón. El análisis de sensibilidad mostró que una solicitud con poco margen (el Caso 2, con IR = 1.06) deja de convenir si la mensualidad baja solo 5 %. Por eso ahora se exige un <strong>margen mínimo</strong>:</p>
+    <p class="formula">ACEPTAR si VPN ≥ 10 % de la inversión, es decir, IR ≥ 1.10</p>
+    <ul>
+      <li><span class="pill ok">ACEPTAR</span> IR ≥ 1.10 con el plazo pedido.</li>
+      <li><span class="pill warn">CONDICIONAR</span> No llega a 1.10, pero sí llega con un plazo de hasta 36 meses. Se ofrece ese plazo, la mensualidad mínima o un cargo de instalación.</li>
+      <li><span class="pill bad">RECHAZAR</span> Ni con 36 meses llega a 1.10.</li>
+    </ul>
+    <p>Los límites del intervalo se despejan de la ecuación del VPN:</p>
+    <p class="formula">I₀,máx = [(P − C_op)(1 − T)(P/A) + S(P/F)] / [1 + m − (T / vida útil)(P/A)]</p>
+    <p class="formula">Mensualidad mínima sin IVA = P − (VPN − m·I₀) / [(1 − T)(P/A)]</p>
+    <p>donde m = 0.10 es el margen mínimo.</p>
+  </div>
+
+  <div class="panel">
+    <h2>5. Validación</h2>
+    <p>El archivo <code>tests/modelo.test.js</code> comprueba automáticamente que la página da los mismos resultados que el Excel y que el cálculo manual (Caso 2: VPN C$ 747.96, TIR 16.95 %, PRI 21.57 y PRID 23.84 meses; los seis casos; el criterio rápido y la sensibilidad). Diferencia máxima: menos de C$ 0.01.</p>
+  </div>
+</main>
+<script src="js/modelo.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>

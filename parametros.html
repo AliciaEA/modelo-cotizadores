@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Parámetros de la empresa · Cotizadores</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<main>
+  <h1>Parámetros de la empresa</h1>
+  <p class="sub">Son iguales para todas las solicitudes. Durante una evaluación <strong>se mantienen fijos</strong> (variables controladas); solo cambian los datos de la solicitud. La columna “¿Cuándo cambia?” dice qué haría que la empresa los actualice.</p>
+
+  <div class="panel">
+    <div class="tabla-wrap"><table id="tabla"></table></div>
+    <div class="botones">
+      <button class="peligro" id="btn-restaurar">Restaurar valores base del informe</button>
+    </div>
+    <p class="sub" style="margin:.75rem 0 0">Los cambios se guardan en este navegador y afectan a todas las páginas. Úselos para mostrar qué pasa si cambia el mercado; para la evaluación oficial, use los valores base.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Resultado con estos parámetros</h2>
+    <div id="derivados" class="kpis" style="margin-top:0"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Leyenda</h2>
+    <p><span class="tag ley">Fijo por ley</span> Lo fija la Ley 822; solo cambia si cambia la ley.</p>
+    <p><span class="tag politica">Política de la empresa</span> Lo decide la gerencia; cambia solo si cambia la política.</p>
+    <p><span class="tag mercado">Se actualiza con el mercado</span> Depende del entorno económico; se revisa al menos una vez al año con datos del BCN, INIDE y los bancos.</p>
+  </div>
+</main>
+
+<script src="js/modelo.js"></script>
+<script src="js/ui.js"></script>
+<script>
+(function () {
+  const M = Modelo, U = UI;
+  const DEF = [
+    ['inflacion', 'Inflación anual (f)', '%', 'mercado', 'INIDE: inflación interanual a julio de 2026 (4.0 %).', 'Cuando INIDE publique un nuevo dato.'],
+    ['premioRiesgo', 'Premio al riesgo (p)', '%', 'politica', 'Riesgo de retiro o mora del cliente.', 'Si sube o baja la mora de los clientes.'],
+    ['rendimiento', 'Rendimiento esperado (r)', '%', 'mercado', 'Mayor que la tasa de depósitos del BCN (4.50 %).', 'Si cambian las tasas de depósito.'],
+    ['proporcionCapital', 'Proporción de capital propio (E/V)', '%', 'politica', 'Estructura de financiamiento mixta: 60 % propio, 40 % deuda.', 'Si la empresa se endeuda más o menos.'],
+    ['costoDeuda', 'Costo de la deuda (Kd)', '%', 'mercado', 'Tasa promedio de créditos bancarios, mayo 2026 (BCN, citado por La Prensa).', 'Cuando cambian las tasas de los bancos.'],
+    ['tasaIR', 'Tasa de IR (T)', '%', 'ley', 'Ley 822, tasa general del IR de rentas de actividades económicas.', 'Solo si cambia la ley.'],
+    ['iva', 'IVA', '%', 'ley', 'Ley 822. Se resta de la mensualidad porque no es ingreso de la empresa.', 'Solo si cambia la ley.'],
+    ['vidaUtil', 'Vida útil de la instalación', 'meses', 'ley', 'Depreciación en línea recta (único método fiscal en la Ley 822).', 'Si cambia la tabla de depreciación.'],
+    ['plazoMaximo', 'Plazo máximo de contrato', 'meses', 'politica', 'Plazo más largo que ofrece Ventas.', 'Si Ventas ofrece contratos más largos.'],
+    ['rescate', 'Rescate del equipo al final', '%', 'politica', 'Parte del valor del ONT/router que se recupera al terminar el contrato.', 'Si cambia el estado en que se recuperan los equipos.'],
+    ['margenMinimo', 'Margen mínimo exigido (VPN / inversión)', '%', 'politica', 'Sale del análisis de sensibilidad: un margen del 10 % resiste una baja de 5 % en la mensualidad.', 'Si la gerencia quiere más o menos seguridad.']
+  ];
+  const ETQ = { ley: 'Fijo por ley', politica: 'Política de la empresa', mercado: 'Se actualiza con el mercado' };
+
+  function render() {
+    const prm = U.parametros();
+    document.getElementById('tabla').innerHTML =
+      '<thead><tr><th>Parámetro</th><th>Valor</th><th class="izq">Tipo</th><th class="izq">Fuente o base</th><th class="izq">¿Cuándo cambia?</th></tr></thead><tbody>' +
+      DEF.map(([k, nombre, unidad, tipo, fuente, cuando]) => {
+        const v = unidad === '%' ? +(prm[k] * 100).toFixed(4) : prm[k];
+        const cambiado = prm[k] !== M.PARAMETROS_BASE[k];
+        return `<tr><td>${nombre}</td>
+          <td><input data-k="${k}" data-u="${unidad}" type="number" step="any" value="${v}" style="width:7.5rem;text-align:right;${cambiado ? 'border-color:var(--warn)' : ''}"> ${unidad}</td>
+          <td class="izq"><span class="tag ${tipo}">${ETQ[tipo]}</span></td><td class="izq" style="white-space:normal;min-width:240px">${fuente}</td><td class="izq" style="white-space:normal;min-width:180px">${cuando}</td></tr>`;
+      }).join('') + '</tbody>';
+    document.querySelectorAll('input[data-k]').forEach(inp => inp.addEventListener('change', () => {
+      const guardados = U.leer('parametros', {});
+      let v = Number(inp.value);
+      if (!isFinite(v)) return;
+      if (inp.dataset.u === '%') v = v / 100;
+      if (v === M.PARAMETROS_BASE[inp.dataset.k]) delete guardados[inp.dataset.k]; else guardados[inp.dataset.k] = v;
+      U.guardar('parametros', guardados);
+      location.reload();
+    }));
+
+    const d = M.derivados(prm);
+    const k = (t, v, n) => `<div class="kpi"><div class="k">${t}</div><div class="v">${v}</div><div class="n">${n}</div></div>`;
+    document.getElementById('derivados').innerHTML = [
+      k('Costo del capital propio (Ke)', U.pct(d.ke), '1 + Ke = (1 + f)(1 + p)(1 + r)'),
+      k('Proporción de deuda (D/V)', U.pct(d.dv, 0), 'D/V = 1 − E/V'),
+      k('WACC anual', U.pct(d.wacc), 'WACC = (E/V)Ke + (D/V)Kd(1 − T)'),
+      k('Tasa mensual equivalente (i)', U.pct(d.i, 4), 'i = (1 + WACC)^(1/12) − 1'),
+      k('Índice de rentabilidad mínimo', U.num(1 + prm.margenMinimo), 'Se acepta si IR ≥ este valor')
+    ].join('');
+  }
+  document.getElementById('btn-restaurar').addEventListener('click', () => { U.borrar('parametros'); location.reload(); });
+  render();
+})();
+</script>
+</body>
+</html>

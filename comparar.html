@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Comparar solicitudes · Cotizadores</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<main>
+  <h1>Comparar dos solicitudes</h1>
+  <p class="sub">Se evalúa cada una por separado y luego se ve en cuál conviene más invertir. Sirve cuando no hay dinero para atender las dos.</p>
+
+  <div class="panel">
+    <label class="campo" style="max-width:420px"><span>Presupuesto disponible para instalar <em>C$ (opcional)</em></span>
+      <input id="presupuesto" type="number" min="0" step="0.01" placeholder="Déjelo vacío si no hay límite">
+      <small>Si una solicitud cuesta más que el presupuesto, queda fuera.</small></label>
+    <div id="veredicto" style="margin-top:1rem"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Indicadores lado a lado</h2>
+    <div class="tabla-wrap"><table id="tabla"></table></div>
+    <p class="sub" style="margin:.75rem 0 0"><strong>¿Por qué el VAE?</strong> Si los plazos son distintos, comparar el VPN no es justo: una solicitud de 36 meses tiene más meses para acumular valor. El VAE reparte el VPN en cuotas mensuales iguales (VAE = VPN × (A/P, i, n)), así que compara el valor que crea cada solicitud por mes.</p>
+  </div>
+
+  <div class="grid g2" style="margin-top:1.25rem">
+    <section class="panel">
+      <h2>Solicitud A <span id="etq-A"></span></h2>
+      <div id="form-A" class="form"></div>
+      <div class="botones"><button class="demo" data-demo="A">🎲 Ejemplo (demostración)</button><select data-caso="A" aria-label="Cargar caso en A"></select></div>
+    </section>
+    <section class="panel">
+      <h2>Solicitud B <span id="etq-B"></span></h2>
+      <div id="form-B" class="form"></div>
+      <div class="botones"><button class="demo" data-demo="B">🎲 Ejemplo (demostración)</button><select data-caso="B" aria-label="Cargar caso en B"></select></div>
+    </section>
+  </div>
+</main>
+
+<script src="js/modelo.js"></script>
+<script src="js/ui.js"></script>
+<script>
+(function () {
+  const M = Modelo, U = UI, prm = U.parametros();
+  const guardado = U.leer('comparar', null) || { A: M.CASOS_PRUEBA[2], B: M.CASOS_PRUEBA[4], presupuesto: '' };
+  const estado = { A: guardado.A, B: guardado.B };
+  const inpP = document.getElementById('presupuesto');
+  inpP.value = guardado.presupuesto || '';
+
+  const forms = {};
+  ['A', 'B'].forEach(k => {
+    forms[k] = U.formularioSolicitud(document.getElementById('form-' + k), estado[k], (s) => { estado[k] = s; render(); }, 'f' + k);
+    const sel = document.querySelector(`[data-caso="${k}"]`);
+    const guardadas = U.solicitudesGuardadas();
+    sel.innerHTML = '<option value="">Cargar un caso…</option>' + M.CASOS_PRUEBA.map((c, j) => `<option value="p${j}">${c.id} – ${U.esc(c.nombre)}</option>`).join('') +
+      guardadas.map((c, j) => `<option value="g${j}">${U.esc(c.nombre)}</option>`).join('');
+    sel.addEventListener('change', () => {
+      if (!sel.value) return;
+      const fuente = sel.value[0] === 'p' ? M.CASOS_PRUEBA : U.solicitudesGuardadas();
+      forms[k].poner(fuente[Number(sel.value.slice(1))]); sel.value = '';
+    });
+    document.querySelector(`[data-demo="${k}"]`).addEventListener('click', () => forms[k].poner(M.solicitudDemo()));
+  });
+  inpP.addEventListener('input', render);
+
+  function render() {
+    const presupuesto = Number(inpP.value) || 0;
+    U.guardar('comparar', { A: estado.A, B: estado.B, presupuesto: inpP.value });
+    ['A', 'B'].forEach(k => document.getElementById('etq-' + k).innerHTML = estado[k].demo ? '<span class="etiqueta-demo">Datos de demostración</span>' : '');
+    if (!(estado.A.inversion > 0 && estado.B.inversion > 0)) return;
+    const a = M.evaluar(estado.A, prm), b = M.evaluar(estado.B, prm);
+    const r = M.comparar(a, b, presupuesto);
+
+    const clase = r.ganador ? 'ok' : 'bad';
+    const titulo = r.ganador ? (r.ambas ? `Se pueden hacer las dos; si hay que elegir, la ${r.ganador}` : `Conviene más la solicitud ${r.ganador}`) : 'No conviene ninguna tal como vienen';
+    document.getElementById('veredicto').innerHTML =
+      `<div class="decision ${clase}"><div class="titulo ganador">${titulo}</div><p>${r.explicacion}</p>
+       <p>Criterio usado: <strong>${r.criterio === 'VPN' ? 'VPN (mismo plazo)' : 'VAE, VPN mensual equivalente (plazos distintos)'}</strong>. Solo compiten las que cumplen el margen mínimo (índice de rentabilidad ≥ ${U.num(1 + prm.margenMinimo)}).</p></div>`;
+
+    const filas = [
+      ['Decisión individual', e => `<span class="pill ${U.claseDecision(e.decision)}">${e.decision}</span>`],
+      ['Inversión inicial', e => U.cs(e.solicitud.inversion), 'min'],
+      ['Plazo', e => e.solicitud.plazo + ' meses'],
+      ['Ganancia en valor presente (VPN)', e => U.cs(e.vpn), 'max', r.criterio === 'VPN'],
+      ['VPN exigido (10 % de la inversión)', e => U.cs(e.vpnExigido)],
+      ['VPN mensual equivalente (VAE)', e => U.cs(e.vae), 'max', r.criterio === 'VAE'],
+      ['Índice de rentabilidad', e => U.num(e.ir), 'max'],
+      ['TIR anual', e => U.pct(e.tirA), 'max'],
+      ['PRID', e => U.meses(e.prid)],
+      ['Le queda cada mes (FEO)', e => U.cs(e.feo), 'max'],
+      ['¿Cabe en el presupuesto?', (e, i) => presupuesto > 0 ? (r.cabe[i] ? 'Sí' : 'No') : 'Sin límite']
+    ];
+    const val = { 'Inversión inicial': e => e.solicitud.inversion, 'Ganancia en valor presente (VPN)': e => e.vpn, 'VPN mensual equivalente (VAE)': e => e.vae,
+      'Índice de rentabilidad': e => e.ir, 'TIR anual': e => e.tirA, 'Le queda cada mes (FEO)': e => e.feo };
+    document.getElementById('tabla').innerHTML =
+      `<thead><tr><th>Indicador</th><th>A: ${U.esc(estado.A.nombre || 'Solicitud A')}</th><th>B: ${U.esc(estado.B.nombre || 'Solicitud B')}</th></tr></thead><tbody>` +
+      filas.map(([nombre, f, mejor, destacado]) => {
+        let ca = '', cb = '';
+        if (mejor && val[nombre]) {
+          const va = val[nombre](a), vb = val[nombre](b);
+          const gana = mejor === 'max' ? (va > vb ? 'A' : vb > va ? 'B' : '') : (va < vb ? 'A' : vb < va ? 'B' : '');
+          if (gana === 'A') ca = 'gana'; if (gana === 'B') cb = 'gana';
+        }
+        return `<tr class="${destacado ? 'destacado' : ''}"><td>${nombre}</td><td class="${ca}">${f(a, 0)}</td><td class="${cb}">${f(b, 1)}</td></tr>`;
+      }).join('') + '</tbody><caption>En verde, el mejor valor de cada fila. La fila resaltada es el criterio que decide.</caption>';
+  }
+  render();
+})();
+</script>
+</body>
+</html>

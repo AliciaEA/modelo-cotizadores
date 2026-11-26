@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sensibilidad · Cotizadores</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<main>
+  <h1>¿Qué tan segura es la decisión?</h1>
+  <p class="sub">Se cambia una variable a la vez (−20 % a +20 %) y todas las demás se mantienen en su valor base. Así se ve cuál pesa más.</p>
+
+  <div class="panel">
+    <label class="campo" style="max-width:520px"><span>Solicitud que se analiza</span>
+      <select id="sel"></select></label>
+    <p id="resumen" class="nota" style="margin-top:1rem"></p>
+  </div>
+
+  <div class="panel">
+    <h2>VPN ante cambios de cada variable (C$)</h2>
+    <div class="tabla-wrap"><table id="tabla"></table></div>
+    <p class="sub" style="margin:.6rem 0 0">Elasticidad = cuánto cambia el VPN (en %) por cada 1 % que cambia la variable, medida entre −10 % y +10 %. Mientras más grande su valor absoluto, más crítica es la variable. En rojo, los valores que ya no alcanzan el VPN exigido.</p>
+  </div>
+
+  <div class="grid g2" style="margin-top:1.25rem">
+    <div class="panel"><h2>Diagrama de tornado</h2><div class="chart-box"><canvas id="g-tornado"></canvas></div>
+      <p class="sub" style="margin:.5rem 0 0">Barras ordenadas de mayor a menor efecto sobre el VPN.</p></div>
+    <div class="panel"><h2>Gráfico de araña</h2><div class="chart-box"><canvas id="g-arana"></canvas></div>
+      <p class="sub" style="margin:.5rem 0 0">Mientras más inclinada la línea, más sensible es el VPN a esa variable.</p></div>
+  </div>
+
+  <div class="grid g2" style="margin-top:1.25rem">
+    <div class="panel"><h2>Escenarios (varias variables a la vez)</h2><div class="tabla-wrap"><table id="esc"></table></div></div>
+    <div class="panel"><h2>Puntos de equilibrio (justo en el margen mínimo)</h2><div class="tabla-wrap"><table id="eq"></table></div>
+      <p class="sub" style="margin:.6rem 0 0">Cada valor es el límite de esa variable para que la solicitud se acepte, dejando todo lo demás igual.</p></div>
+  </div>
+</main>
+
+<script src="js/vendor/chart.umd.js"></script>
+<script src="js/modelo.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/graficas.js"></script>
+<script>
+(function () {
+  const M = Modelo, U = UI, prm = U.parametros();
+  let gT = null, gA = null;
+  const sel = document.getElementById('sel');
+  const ultima = U.leer('ultima', null);
+  const fuentes = [];
+  if (ultima) fuentes.push({ nombre: 'Última evaluada: ' + (ultima.nombre || 'sin nombre'), s: ultima });
+  M.CASOS_PRUEBA.forEach(c => fuentes.push({ nombre: c.id + ' – ' + c.nombre, s: c }));
+  U.solicitudesGuardadas().forEach(c => fuentes.push({ nombre: 'Guardada: ' + c.nombre, s: c }));
+  sel.innerHTML = fuentes.map((f, k) => `<option value="${k}">${U.esc(f.nombre)}</option>`).join('');
+  sel.value = ultima ? '0' : '1';
+  sel.addEventListener('change', render);
+
+  function waccMaximo(ev) {
+    // WACC con el que VPN = margen × inversión (bisección)
+    const objetivo = ev.vpnExigido;
+    const f = (w) => M.vpnConCambios(ev, { wacc: w / ev.wacc - 1 }) - objetivo;
+    let lo = 0.0001, hi = 20;
+    if (f(lo) < 0) return null;
+    if (f(hi) > 0) return Infinity;
+    for (let k = 0; k < 100; k++) { const mid = (lo + hi) / 2; if (f(mid) > 0) lo = mid; else hi = mid; }
+    return lo;
+  }
+
+  function render() {
+    const s = fuentes[Number(sel.value)].s;
+    const ev = M.evaluar(s, prm);
+    const sens = M.sensibilidad(ev);
+    const masCritica = [...sens].sort((a, b) => Math.abs(b.elasticidad) - Math.abs(a.elasticidad))[0];
+    document.getElementById('resumen').innerHTML =
+      `Decisión base: <span class="pill ${U.claseDecision(ev.decision)}">${ev.decision}</span> · VPN ${U.cs(ev.vpn)} · VPN exigido ${U.cs(ev.vpnExigido)}. ` +
+      `La variable más crítica es <strong>${masCritica.nombre.toLowerCase()}</strong> (elasticidad ${masCritica.elasticidad.toFixed(2)}). ` +
+      `Se mantienen constantes: plazo (${s.plazo} meses), IVA, vida útil (${prm.vidaUtil} meses) y las demás variables.`;
+
+    const lim = ev.vpnExigido;
+    document.getElementById('tabla').innerHTML =
+      '<thead><tr><th>Variable</th>' + M.VARIACIONES.map(d => `<th>${d === 0 ? 'Base' : (d > 0 ? '+' : '−') + Math.abs(d * 100) + ' %'}</th>`).join('') + '<th>Rango</th><th>Elasticidad</th></tr></thead><tbody>' +
+      sens.map(v => `<tr><td>${v.nombre}</td>${v.valores.map((x, k) => {
+        const inv = M.VARIABLES_SENS[0].clave === v.clave ? s.inversion * (1 + M.VARIACIONES[k]) : s.inversion;
+        const cumple = x >= prm.margenMinimo * inv;
+        return `<td style="${cumple ? '' : 'color:var(--bad)'}">${U.num(x, 0)}</td>`; }).join('')}<td>${U.num(v.rango, 0)}</td><td><strong>${v.elasticidad.toFixed(2)}</strong></td></tr>`).join('') + '</tbody>';
+
+    gT = Graficas.tornado('g-tornado', sens, ev.vpn, lim, gT);
+    gA = Graficas.arana('g-arana', sens, M.VARIACIONES, lim, gA);
+
+    document.getElementById('esc').innerHTML = '<thead><tr><th>Escenario</th><th>Inversión</th><th>Mensualidad</th><th>Costo op.</th><th>WACC</th><th>VPN</th><th>¿Se acepta?</th></tr></thead><tbody>' +
+      M.escenarios(ev).map(e => { const c = (k) => { const v = e.cambios[k] || 0; return v === 0 ? '0 %' : (v > 0 ? '+' : '−') + Math.abs(v * 100) + ' %'; };
+        return `<tr><td>${e.nombre}</td><td>${c('inversion')}</td><td>${c('ingreso')}</td><td>${c('costo')}</td><td>${c('wacc')}</td><td>${U.cs(e.vpn)}</td><td><span class="pill ${e.cumple ? 'ok' : 'bad'}">${e.cumple ? 'Sí' : 'No'}</span></td></tr>`; }).join('') + '</tbody>';
+
+    const T = prm.tasaIR, falta = ev.vpn - ev.vpnExigido;
+    const costoMax = ev.C + falta / ((1 - T) * ev.a);
+    const wm = waccMaximo(ev);
+    document.getElementById('eq').innerHTML = '<thead><tr><th>Variable</th><th>Valor actual</th><th>Límite</th></tr></thead><tbody>' +
+      `<tr><td>Mensualidad mínima (con IVA)</td><td>${U.cs(s.mensualidad)}</td><td>${U.cs(ev.mensualidadMinConIVA)}</td></tr>` +
+      `<tr><td>Inversión máxima</td><td>${U.cs(s.inversion)}</td><td>${U.cs(ev.intervalo.inversion.verdeHasta)}</td></tr>` +
+      `<tr><td>Costo operativo máximo (mensual)</td><td>${U.cs(ev.C)}</td><td>${U.cs(costoMax)}</td></tr>` +
+      `<tr><td>WACC máximo (anual)</td><td>${U.pct(ev.wacc)}</td><td>${wm == null ? 'No se alcanza' : (isFinite(wm) ? U.pct(wm) : 'Cualquier WACC')}</td></tr>` +
+      `<tr><td>Plazo mínimo</td><td>${s.plazo} meses</td><td>${ev.plazoMinimo ? ev.plazoMinimo + ' meses' : 'Más de 60'}</td></tr>` +
+      `<tr><td>TIR (rentabilidad propia)</td><td colspan="2">${U.pct(ev.tirA)} anual</td></tr></tbody>`;
+  }
+  render();
+})();
+</script>
+</body>
+</html>
